@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Cybersecurity Protocols</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1318;
+    --border: #1a2530;
+    --accent: #00e5ff;
+    --accent2: #ff3d71;
+    --accent3: #a3ff57;
+    --text: #c8d8e8;
+    --muted: #4a6278;
+    --done: #1a2e1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+    background-image: 
+      radial-gradient(ellipse at 10% 0%, rgba(0,229,255,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 100%, rgba(163,255,87,0.03) 0%, transparent 50%);
+  }
+
+  .scanline {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none; z-index: 999;
+  }
+
+  header {
+    max-width: 820px; margin: 0 auto 2.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+  }
+
+  .mono { font-family: 'Share Tech Mono', monospace; }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .progress-bar-wrap {
+    margin-top: 1.2rem;
+    background: var(--border);
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    display: flex; justify-content: space-between;
+    margin-top: 0.4rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  #score-text { color: var(--accent); font-weight: bold; }
+
+  .grid {
+    max-width: 820px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .section {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .section:hover { border-color: rgba(0,229,255,0.2); }
+
+  .section-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.9rem 1.2rem;
+    background: var(--surface);
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-icon {
+    font-size: 1.2rem;
+    width: 2rem; text-align: center;
+  }
+
+  .section-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+    flex: 1;
+  }
+
+  .section-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--border);
+    color: var(--muted);
+  }
+
+  .section-badge.critical { background: rgba(255,61,113,0.15); color: var(--accent2); }
+  .section-badge.high { background: rgba(0,229,255,0.1); color: var(--accent); }
+  .section-badge.medium { background: rgba(163,255,87,0.1); color: var(--accent3); }
+
+  .items { padding: 0.5rem 0; }
+
+  .item {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 0.7rem 1.2rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: rgba(0,229,255,0.03); }
+
+  .item.checked {
+    background: var(--done);
+    opacity: 0.7;
+  }
+
+  .item.checked .item-label { text-decoration: line-through; color: var(--muted); }
+
+  .checkbox {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--muted);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .item.checked .checkbox {
+    background: var(--accent3);
+    border-color: var(--accent3);
+  }
+
+  .checkmark {
+    color: #080c10;
+    font-size: 11px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .item.checked .checkmark { opacity: 1; }
+
+  .item-content { flex: 1; }
+
+  .item-label {
+    font-size: 0.88rem;
+    line-height: 1.4;
+    transition: color 0.2s;
+  }
+
+  .item-desc {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+
+  .priority-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  .dot-critical { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+  .dot-high { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .dot-medium { background: var(--accent3); box-shadow: 0 0 4px var(--accent3); }
+
+  .reset-btn {
+    max-width: 820px; margin: 1.5rem auto 0;
+    display: block;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .blink { animation: pulse 2s infinite; }
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<header>
+  <span class="tag blink">// PROTOCOL STATUS: ACTIVE</span>
+  <h1>Personal <span>Cybersecurity</span><br>Protocols</h1>
+  <p class="subtitle mono">~ personal defense checklist · track your security posture</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+  <div class="progress-label">
+    <span>SECURITY SCORE</span>
+    <span id="score-text">0 / 0 completed</span>
+  </div>
+</header>
+
+<div class="grid" id="checklist"></div>
+<button class="reset-btn" onclick="resetAll()">↺ RESET ALL</button>
+
+<script>
+const protocols = [
+  {
+    title: "Passwords & Authentication",
+    icon: "🔑",
+    priority: "critical",
+    items: [
+      { label: "Use a password manager", desc: "Bitwarden, 1Password, or similar — never reuse passwords", priority: "critical" },
+      { label: "Enable 2FA on all critical accounts", desc: "Email, banking, social media — use an authenticator app, not SMS", priority: "critical" },
+      { label: "Use unique passwords (16+ chars) for every account", desc: "Let your password manager generate them", priority: "critical" },
+      { label: "Audit & remove old/unused accounts", desc: "Fewer accounts = smaller attack surface", priority: "high" },
+      { label: "Set up a recovery email/phone that is also secured", desc: "Your recovery method is as important as your password", priority: "high" },
+    ]
+  },
+  {
+    title: "Device Security",
+    icon: "💻",
+    priority: "critical",
+    items: [
+      { label: "Enable full-disk encryption", desc: "FileVault (Mac), BitLocker (Windows), or LUKS (Linux)", priority: "critical" },
+      { label: "Enable automatic OS & app updates", desc: "Patches close known vulnerabilities fast", priority: "critical" },
+      { label: "Use a screen lock with strong PIN/password", desc: "Auto-lock after 1-2 minutes of inactivity", priority: "high" },
+      { label: "Install reputable antivirus/antimalware", desc: "Malwarebytes, Windows Defender, or similar", priority: "high" },
+      { label: "Review app permissions regularly", desc: "Revoke camera, mic, location for apps that don't need them", priority: "medium" },
+    ]
+  },
+  {
+    title: "Network & Browsing",
+    icon: "🌐",
+    priority: "high",
+    items: [
+      { label: "Change default router credentials", desc: "The default admin/admin login is public knowledge", priority: "critical" },
+      { label: "Use WPA3 or WPA2 Wi-Fi encryption", desc: "Avoid open or WEP networks", priority: "high" },
+      { label: "Use a VPN on public Wi-Fi", desc: "Mullvad, ProtonVPN, or similar — never do banking on public Wi-Fi without one", priority: "high" },
+      { label: "Use a privacy-respecting browser + extensions", desc: "Firefox + uBlock Origin + Privacy Badger is a solid combo", priority: "medium" },
+      { label: "Check HTTPS before entering credentials", desc: "Look for the padlock in the address bar", priority: "medium" },
+    ]
+  },
+  {
+    title: "Email & Phishing Defense",
+    icon: "📧",
+    priority: "high",
+    items: [
+      { label: "Never click links in unexpected emails", desc: "Go directly to the website instead", priority: "critical" },
+      { label: "Verify sender addresses, not just display names", desc: "Attackers spoof display names easily", priority: "high" },
+      { label: "Use an email alias service for signups", desc: "SimpleLogin or DuckDuckGo Email Protection hides your real address", priority: "medium" },
+      { label: "Enable spam filtering on your email provider", desc: "Most providers have this built in — make sure it's on", priority: "medium" },
+    ]
+  },
+  {
+    title: "Data & Backup",
+    icon: "💾",
+    priority: "medium",
+    items: [
+      { label: "Follow the 3-2-1 backup rule", desc: "3 copies, 2 different media types, 1 offsite/cloud", priority: "critical" },
+      { label: "Encrypt sensitive files before uploading to cloud", desc: "Use Cryptomator or Veracrypt for sensitive docs", priority: "high" },
+      { label: "Test your backups — actually restore one", desc: "An untested backup isn't a backup", priority: "high" },
+      { label: "Shred files before permanent deletion", desc: "Use secure delete tools instead of just emptying the trash", priority: "medium" },
+    ]
+  },
+  {
+    title: "Privacy & Monitoring",
+    icon: "🔍",
+    priority: "medium",
+    items: [
+      { label: "Set up a breach alert (HaveIBeenPwned)", desc: "Get notified if your email appears in a data breach", priority: "high" },
+      { label: "Freeze your credit at all three bureaus", desc: "Equifax, TransUnion, Experian — free and prevents fraud", priority: "high" },
+      { label: "Review privacy settings on social media annually", desc: "Platforms change defaults — check yearly", priority: "medium" },
+      { label: "Use a privacy-focused DNS", desc: "1.1.1.1 (Cloudflare) or 9.9.9.9 (Quad9) block malicious domains", priority: "medium" },
+    ]
+  }
+];
+
+let state = {};
+
+function loadState() {
+  try { state = JSON.parse(localStorage.getItem('cyber_state') || '{}'); } catch { state = {}; }
+}
+
+function saveState() {
+  try { localStorage.setItem('cyber_state', JSON.stringify(state)); } catch {}
+}
+
+function buildChecklist() {
+  const container = document.getElementById('checklist');
+  container.innerHTML = '';
+
+  protocols.forEach((section, si) => {
+    const div = document.createElement('div');
+    div.className = 'section';
+
+    const header = document.createElement('div');
+    header.className = 'section-header';
+    header.innerHTML = `
+      <span class="section-icon">${section.icon}</span>
+      <span class="section-title">${section.title}</span>
+      <span class="section-badge ${section.priority}">${section.priority.toUpperCase()}</span>
+    `;
+
+    const items = document.createElement('div');
+    items.className = 'items';
+
+    section.items.forEach((item, ii) => {
+      const key = `${si}-${ii}`;
+      const row = document.createElement('div');
+      row.className = 'item' + (state[key] ? ' checked' : '');
+      row.innerHTML = `
+        <div class="priority-dot dot-${item.priority}"></div>
+        <div class="checkbox"><span class="checkmark">✓</span></div>
+        <div class="item-content">
+          <div class="item-label">${item.label}</div>
+          <div class="item-desc">${item.desc}</div>
+        </div>
+      `;
+      row.addEventListener('click', () => toggle(key, row));
+      items.appendChild(row);
+    });
+
+    div.appendChild(header);
+    div.appendChild(items);
+    container.appendChild(div);
+  });
+
+  updateProgress();
+}
+
+function toggle(key, row) {
+  state[key] = !state[key];
+  row.classList.toggle('checked', state[key]);
+  saveState();
+  updateProgress();
+}
+
+function updateProgress() {
+  let total = 0, done = 0;
+  protocols.forEach((s, si) => s.items.forEach((_, ii) => {
+    total++;
+    if (state[`${si}-${ii}`]) done++;
+  }));
+  const pct = total ? (done / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('score-text').textContent = `${done} / ${total} completed`;
+}
+
+function resetAll() {
+  if (confirm('Reset all progress?')) {
+    state = {};
+    saveState();
+    buildChecklist();
+  }
+}
+
+loadState();
+buildChecklist();
+</script>
+</body>
+</html>
